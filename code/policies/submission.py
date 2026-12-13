@@ -69,17 +69,6 @@ class MCTS():
         # print("MCTS called")
         return best_action
 
-    def candidate_actions(self, state):
-        """
-        Empty cells touching an existing stone, so the search rounds are spent on moves that matter
-        :param state: Current state of the game board
-        :return: List of (row, col), or every valid action if the board has no stones yet
-        """
-        stones = state.board[MIN] + state.board[MAX]
-        near = {(r + dr, c + dc) for r, c in zip(*stones.nonzero()) for dr in (-1, 0, 1) for dc in (-1, 0, 1)}
-        actions = state.valid_actions()
-        return [action for action in actions if action in near] or actions
-
     def select(self, node):
         """
         Selecting a node for expansion in MCTS
@@ -100,7 +89,7 @@ class MCTS():
         :param node: State from the select method
         :return: new node which was not explored before
         """
-        actions = self.candidate_actions(node.state)
+        actions = node.state.valid_actions()
         for action in actions:
             if action not in node.children:
                 new_state = node.state.perform(action)
@@ -127,9 +116,7 @@ class MCTS():
             action = random.choice(valid_actions)
             current_state = current_state.perform(action)  # Perform the action
 
-        # Score the finished board, not the starting position
-        score = current_state.current_score()
-        return 1 if score > 0 else -1 if score < 0 else 0
+        return 1 if state.current_player() == MAX else -1 if state.current_player() == MIN else 0
 
     def backpropagate(self, node, reward):
         """
