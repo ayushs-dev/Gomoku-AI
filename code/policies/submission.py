@@ -116,7 +116,9 @@ class MCTS():
             action = random.choice(valid_actions)
             current_state = current_state.perform(action)  # Perform the action
 
-        return 1 if state.current_player() == MAX else -1 if state.current_player() == MIN else 0
+        # Score the finished board, not the starting position
+        score = current_state.current_score()
+        return 1 if score > 0 else -1 if score < 0 else 0
 
     def backpropagate(self, node, reward):
         """
